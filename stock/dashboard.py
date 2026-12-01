@@ -26,6 +26,7 @@ SYMBOLS = {
         "CW8.PA",
         "ACWI.PA",
         "CSW.PA",
+        "VGWE.AS",
         "CD9.PA",
         "CG1.PA",
         "STAW.MI",
