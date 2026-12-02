@@ -7,11 +7,12 @@ from trend import HELP_SECTIONS, score_color
 def _html_table(df, scores):
     head = "".join(f"<th>{escape(str(c))}</th>" for c in df.columns)
     rows = "".join(
-        f'<tr style="background:{score_color(scores.get(r[0]))}">'
+        f'<tr style="--row:{score_color(scores.get(r[0]))};background:var(--row)">'
         + "".join(f"<td>{escape(str(v))}</td>" for v in r) + "</tr>"
         for r in df.itertuples(index=False)
     )
-    return f'<table class="trend"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+    return (f'<div class="table-wrap"><table class="trend"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
 
 
 def render_trend_section(trend_df, backtest_df) -> str:
@@ -49,7 +50,7 @@ def render_html_index(symbols: list = None, trend_html: str = ""):
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Dashboard</title>
   <script src="https://cdn.plot.ly/plotly-4.0.0.min.js"></script>
   <link rel="icon" href="https://avatars.githubusercontent.com/u/5997976?v=4">
@@ -78,12 +79,31 @@ def render_html_index(symbols: list = None, trend_html: str = ""):
       min-height: 500px;
       position: relative;
     }}
-    @media (max-width: 600px) {{
-      .grid {{
-        grid-template-columns: 1fr;
-      }}
+    @media (max-width: 900px) {{
+      body {{ padding: 0.5rem; padding-left: max(0.5rem, env(safe-area-inset-left));
+              padding-right: max(0.5rem, env(safe-area-inset-right)); }}
+      header h2 {{ font-size: 0.95rem; }}
+      .grid {{ grid-template-columns: 1fr; gap: 0.5rem; }}
+      .chart-cell {{ min-height: 420px; border-radius: 8px; }}
+      .trend-section h3 {{ font-size: 1rem; }}
+      table.trend {{ font-size: 0.75rem; }}
+      table.trend th, table.trend td {{ padding: 0.3rem 0.45rem; }}
+      .trend-section summary {{ padding: 0.5rem 0; }}
+      .chart-cell .gtitle {{ font-size: 13px !important; }}
+      .chart-cell .legendtext {{ font-size: 9px !important; }}
+      .chart-cell .rangeslider-container {{ display: none; }}
+      .chart-cell .rangeselector text {{ font-size: 10px !important; }}
+      .chart-cell .modebar {{ display: none; }}
     }}
-    .trend-section {{ margin-top: 1.5rem; overflow-x: auto; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }}
+    table.trend {{ white-space: nowrap; }}
+    /* Colonne symbole figée pendant le défilement horizontal */
+    table.trend th:first-child, table.trend td:first-child {{
+      position: sticky; left: 0; font-weight: bold; z-index: 1;
+    }}
+    table.trend th:first-child {{ background: #0e1117; }}
+    table.trend td:first-child {{ background: linear-gradient(var(--row), var(--row)), #0e1117; }}
+    .trend-section {{ margin-top: 1.5rem; }}
     .trend-section h3 {{ margin: 1rem 0 0.5rem; }}
     .trend-section .note {{ font-size: 0.8rem; color: #8b949e; margin-bottom: 0.4rem; }}
     table.trend {{ border-collapse: collapse; width: 100%; font-size: 0.85rem; color: #fff; }}
