@@ -1,0 +1,27 @@
+/* Chargé automatiquement par Dash (dossier assets/). Mode Dash uniquement. */
+body { background: #0e1117; }
+
+.trend-table { white-space: nowrap; font-size: 0.85rem; }
+.trend-table th:first-child,
+.trend-table td:first-child { position: sticky; left: 0; z-index: 1; font-weight: bold; }
+.trend-table th:first-child { background: #0e1117; }
+
+@media (max-width: 900px) {
+  .container-fluid {
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+  }
+  .row > [class*="col-"] { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .trend-table { font-size: 0.75rem; }
+  .trend-table th, .trend-table td { padding: 0.3rem 0.45rem; }
+  h4 { font-size: 1rem; }
+  h5 { font-size: 0.95rem; }
+
+  /* Graphiques Plotly : plus compacts, sans range slider */
+  .js-plotly-plot .gtitle { font-size: 13px !important; }
+  .js-plotly-plot .legendtext { font-size: 9px !important; }
+  .js-plotly-plot .rangeslider-container { display: none; }
+  .js-plotly-plot .rangeselector text { font-size: 10px !important; }
+  .js-plotly-plot .modebar { display: none; }
+  details summary { padding: 0.5rem 0; }
+}
