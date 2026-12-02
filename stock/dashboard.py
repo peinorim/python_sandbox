@@ -8,7 +8,8 @@ import dash_daq as daq
 
 from finance import StockAPI, FearGreed
 from forecast import Forecast
-from offline import render_html_index
+from offline import render_html_index, render_trend_section
+from trend import build_trend_tables, score_color, HELP_SECTIONS
 
 to_html = os.getenv('OFFLINE', 'false') == 'true'
 DARKLY = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/darkly/bootstrap.min.css"
@@ -26,7 +27,6 @@ SYMBOLS = {
         "CW8.PA",
         "ACWI.PA",
         "CSW.PA",
-        "VGWE.AS",
         "CD9.PA",
         "CG1.PA",
         "STAW.MI",
@@ -59,6 +59,55 @@ dad_stocks = StockAPI().get_stock_figures(
     periods=PERIODS,
     to_html=to_html
 )
+
+def load_closes(symbols):
+    api = StockAPI()
+    closes = {}
+    for symbol in symbols:
+        try:
+            _, data = api.get_stock_data(symbol=symbol, start_date=START_DATE)
+            if data.empty:
+                print(f"trend {symbol}: aucune donnée, ignoré")
+                continue
+            closes[symbol] = data.set_index("ds")["y"]
+        except Exception as err:
+            print(f"trend {symbol}: {err}")
+    return closes
+
+
+def _table(df, scores):
+    """Tableau dont chaque ligne est colorée selon le score du symbole (1ère colonne = symbole)."""
+    def row(values):
+        style = {"backgroundColor": score_color(scores.get(values[0])), "color": "#fff"}
+        return html.Tr([html.Td(v, style=style) for v in values])
+
+    return html.Table(
+        [html.Thead(html.Tr([html.Th(c) for c in df.columns]))] +
+        [html.Tbody([row(list(r)) for r in df.itertuples(index=False)])],
+        className="table table-sm"
+    )
+
+
+def build_trend_table(trend_df, backtest_df):
+    scores = trend_df["score"].to_dict()
+    help_children = []
+    for title, ordered, items in HELP_SECTIONS:
+        help_children += [html.H6(title), (html.Ol if ordered else html.Ul)([html.Li(i) for i in items])]
+    return html.Div([
+        html.H5("Comparaison des tendances (score relatif à l'univers, 100 = meilleure tendance)"),
+        _table(trend_df.reset_index(names="symbole"), scores),
+        html.H5("Backtest du signal cours > MM200 (coûts 10 bps) vs buy & hold", className="mt-4"),
+        html.Div("Couleur de ligne = score de tendance du symbole.", className="text-muted small mb-1"),
+        _table(backtest_df.reset_index(names="symbole"), scores),
+        html.Details([
+            html.Summary("Comment lire ces tableaux (mémo)", className="h6"),
+            html.Div(help_children, className="small text-muted"),
+        ], className="mt-3"),
+    ], className="col-12 mb-4")
+
+
+trend_df, backtest_df = build_trend_tables(load_closes(SYMBOLS.get('my') + SYMBOLS.get('dad')))
+trend_table = build_trend_table(trend_df, backtest_df)
 
 fear_greed = FearGreed(start_date=START_DATE)
 vix_data = fear_greed.format_indice_data(indice_name="market_volatility_vix")
@@ -95,6 +144,7 @@ app.layout = html.Div([
     ),
     html.Div(stocks, id="stocks", className="row"),
     html.Div(dad_stocks, id="dad-stocks", className="row"),
+    html.Div(trend_table, className="row"),
 ], className="container-fluid")
 
 if __name__ == '__main__':
@@ -102,6 +152,7 @@ if __name__ == '__main__':
     if to_html:
         print("OFFLINE")
         with open("dashboard.html", "w", encoding="utf-8") as f:
-            f.write(render_html_index(symbols=SYMBOLS.get('my') + SYMBOLS.get('dad')))
+            f.write(render_html_index(symbols=SYMBOLS.get('my') + SYMBOLS.get('dad'),
+                                      trend_html=render_trend_section(trend_df, backtest_df)))
     else:
         app.run(debug=True if getenv("DEBUG") else False)
