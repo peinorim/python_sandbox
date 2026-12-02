@@ -31,7 +31,7 @@ SYMBOLS = {
         "ACWI.PA",
         "CSW.PA",
         "CD9.PA",
-        "CG1.PA",
+        "VGWE.AS",
         "STAW.MI",
         "GOLD.MI",
         "^SPX",
