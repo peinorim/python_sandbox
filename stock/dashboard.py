@@ -13,7 +13,10 @@ from trend import build_trend_tables, score_color, HELP_SECTIONS
 
 to_html = os.getenv('OFFLINE', 'false') == 'true'
 DARKLY = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/darkly/bootstrap.min.css"
-app = dash.Dash(external_stylesheets=[DARKLY])
+app = dash.Dash(
+    external_stylesheets=[DARKLY],
+    meta_tags=[{"name": "viewport", "content": "width=device-width, initial-scale=1, viewport-fit=cover"}],
+)
 
 START_DATE = "2020-01-01"
 
@@ -76,16 +79,19 @@ def load_closes(symbols):
 
 
 def _table(df, scores):
-    """Tableau dont chaque ligne est colorée selon le score du symbole (1ère colonne = symbole)."""
+    """Tableau dont chaque ligne est colorée selon le score du symbole (1ère colonne = symbole).
+    Défilement horizontal sur mobile, colonne symbole figée."""
     def row(values):
-        style = {"backgroundColor": score_color(scores.get(values[0])), "color": "#fff"}
-        return html.Tr([html.Td(v, style=style) for v in values])
+        color = score_color(scores.get(values[0]))
+        style = {"backgroundColor": color, "color": "#fff"}
+        first = {"color": "#fff", "background": f"linear-gradient({color}, {color}), #0e1117"}
+        return html.Tr([html.Td(v, style=first if i == 0 else style) for i, v in enumerate(values)])
 
-    return html.Table(
+    return html.Div(html.Table(
         [html.Thead(html.Tr([html.Th(c) for c in df.columns]))] +
         [html.Tbody([row(list(r)) for r in df.itertuples(index=False)])],
-        className="table table-sm"
-    )
+        className="table table-sm trend-table"
+    ), className="table-responsive")
 
 
 def build_trend_table(trend_df, backtest_df):
