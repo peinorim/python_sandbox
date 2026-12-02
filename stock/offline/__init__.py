@@ -1,7 +1,41 @@
 from datetime import datetime, timezone
+from html import escape
+
+from trend import HELP_SECTIONS, score_color
 
 
-def render_html_index(symbols: list = None):
+def _html_table(df, scores):
+    head = "".join(f"<th>{escape(str(c))}</th>" for c in df.columns)
+    rows = "".join(
+        f'<tr style="background:{score_color(scores.get(r[0]))}">'
+        + "".join(f"<td>{escape(str(v))}</td>" for v in r) + "</tr>"
+        for r in df.itertuples(index=False)
+    )
+    return f'<table class="trend"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+
+
+def render_trend_section(trend_df, backtest_df) -> str:
+    """Section statique : tableaux de tendances/backtest (lignes colorées par score) + mémo."""
+    scores = trend_df["score"].to_dict()
+    help_html = "".join(
+        f"<h4>{escape(title)}</h4><{'ol' if ordered else 'ul'}>"
+        + "".join(f"<li>{escape(i)}</li>" for i in items)
+        + f"</{'ol' if ordered else 'ul'}>"
+        for title, ordered, items in HELP_SECTIONS
+    )
+    return (
+        '<section class="trend-section">'
+        "<h3>Comparaison des tendances (score relatif à l'univers, 100 = meilleure tendance)</h3>"
+        f"{_html_table(trend_df.reset_index(names='symbole'), scores)}"
+        "<h3>Backtest du signal cours &gt; MM200 (coûts 10 bps) vs buy &amp; hold</h3>"
+        '<p class="note">Couleur de ligne = score de tendance du symbole.</p>'
+        f"{_html_table(backtest_df.reset_index(names='symbole'), scores)}"
+        f"<details><summary>Comment lire ces tableaux (mémo)</summary>{help_html}</details>"
+        "</section>"
+    )
+
+
+def render_html_index(symbols: list = None, trend_html: str = ""):
     # Générer les divs placeholder pour chaque symbole
     divs = "\n".join(
         f'    <div class="chart-cell" id="chart-{symbol.replace(".", "-").replace("=", "-").replace("^", "_")}" '
@@ -49,6 +83,16 @@ def render_html_index(symbols: list = None):
         grid-template-columns: 1fr;
       }}
     }}
+    .trend-section {{ margin-top: 1.5rem; overflow-x: auto; }}
+    .trend-section h3 {{ margin: 1rem 0 0.5rem; }}
+    .trend-section .note {{ font-size: 0.8rem; color: #8b949e; margin-bottom: 0.4rem; }}
+    table.trend {{ border-collapse: collapse; width: 100%; font-size: 0.85rem; color: #fff; }}
+    table.trend th {{ text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.2); color: #c9d1d9; }}
+    table.trend td {{ padding: 0.3rem 0.6rem; }}
+    .trend-section details {{ margin-top: 1rem; font-size: 0.85rem; color: #8b949e; }}
+    .trend-section summary {{ cursor: pointer; font-size: 1rem; color: #c9d1d9; }}
+    .trend-section h4 {{ margin: 0.8rem 0 0.2rem; color: #c9d1d9; }}
+    .trend-section ul, .trend-section ol {{ padding-left: 1.4rem; }}
     /* Spinner de chargement */
     .chart-cell:empty::after {{
       content: '';
@@ -76,6 +120,7 @@ def render_html_index(symbols: list = None):
   <div class="grid">
 {divs}
   </div>
+{trend_html}
 
   <script>
     /**
