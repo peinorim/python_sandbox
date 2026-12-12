@@ -260,11 +260,6 @@ class Forecast:
             name="MM200", x=hist["ds"], y=ma200, mode="lines",
             line=dict(color="#d2a8ff", width=1.5), showlegend=True,
         ))
-        sma30_d = hist["y"].rolling(window=30, min_periods=30).mean()
-        forecast_fig.add_trace(go.Scatter(
-            name="SMA30 daily", x=hist["ds"], y=sma30_d, mode="lines",
-            line=dict(color="#58a6ff", width=1.5), showlegend=True,
-        ))
         weekly = hist.set_index("ds")["y"].resample("W").last().dropna()
         sma30_w = weekly.rolling(window=30, min_periods=30).mean()
         forecast_fig.add_trace(go.Scatter(
