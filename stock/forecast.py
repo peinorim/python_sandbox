@@ -253,7 +253,7 @@ class Forecast:
                     trace.name = "Changepoint"
                     trace.showlegend = True
 
-        # ── Moyennes mobiles MM200 / SMA30 weekly ──
+        # ── Moyennes mobiles MM200 / SMA50 weekly ──
         hist = self.m.history.sort_values("ds")
         ma200 = hist["y"].rolling(window=200, min_periods=200).mean()
         forecast_fig.add_trace(go.Scatter(
@@ -261,9 +261,9 @@ class Forecast:
             line=dict(color="#d2a8ff", width=1.5), showlegend=True,
         ))
         weekly = hist.set_index("ds")["y"].resample("W").last().dropna()
-        sma30_w = weekly.rolling(window=30, min_periods=30).mean()
+        sma50_w = weekly.rolling(window=50, min_periods=50).mean()
         forecast_fig.add_trace(go.Scatter(
-            name="SMA30 weekly", x=sma30_w.index, y=sma30_w.values, mode="lines",
+            name="SMA50 weekly", x=sma50_w.index, y=sma50_w.values, mode="lines",
             line=dict(color="#58a6ff", width=1.5, dash="dash"), showlegend=True,
         ))
 
