@@ -29,9 +29,6 @@ SYMBOLS = {
         "CNDX.AS",
         "CW8.PA",
         "ACWI.PA",
-        "CSW.PA",
-        "CD9.PA",
-        "VGWE.AS",
         "STAW.MI",
         "GOLD.MI",
         "^SPX",
@@ -46,6 +43,7 @@ SYMBOLS = {
         "WINC.DE",
         "EMHD.PA",
         "TDIV.AS",
+        "CSW.PA",
         "IQQ0.DE"
     ]
 }
@@ -62,6 +60,7 @@ dad_stocks = StockAPI().get_stock_figures(
     periods=PERIODS,
     to_html=to_html
 )
+
 
 def load_closes(symbols):
     api = StockAPI()
@@ -81,6 +80,7 @@ def load_closes(symbols):
 def _table(df, scores):
     """Tableau dont chaque ligne est colorée selon le score du symbole (1ère colonne = symbole).
     Défilement horizontal sur mobile, colonne symbole figée."""
+
     def row(values):
         color = score_color(scores.get(values[0]))
         style = {"backgroundColor": color, "color": "#fff"}
@@ -137,10 +137,14 @@ fear_greed_gauge = html.Div([
 ], className="col-md-4")
 
 fear_and_greed_previous = html.Div([
-    html.H4(["Previous Close", html.Span(fear_greed.fear_and_greed_previous_close, className="ms-1 badge bg-secondary")]),
-    html.H4(["Previous 1 week", html.Span(fear_greed.fear_and_greed_previous_1_week, className="ms-1 badge bg-secondary")]),
-    html.H4(["Previous 1 month", html.Span(fear_greed.fear_and_greed_previous_1_month, className="ms-1 badge bg-secondary")]),
-    html.H4(["Previous 1 year", html.Span(fear_greed.fear_and_greed_previous_1_year, className="ms-1 badge bg-secondary")]),
+    html.H4(
+        ["Previous Close", html.Span(fear_greed.fear_and_greed_previous_close, className="ms-1 badge bg-secondary")]),
+    html.H4(
+        ["Previous 1 week", html.Span(fear_greed.fear_and_greed_previous_1_week, className="ms-1 badge bg-secondary")]),
+    html.H4(["Previous 1 month",
+             html.Span(fear_greed.fear_and_greed_previous_1_month, className="ms-1 badge bg-secondary")]),
+    html.H4(
+        ["Previous 1 year", html.Span(fear_greed.fear_and_greed_previous_1_year, className="ms-1 badge bg-secondary")]),
 ], className="col-md-4")
 
 app.layout = html.Div([
