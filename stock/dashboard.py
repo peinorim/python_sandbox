@@ -29,6 +29,7 @@ SYMBOLS = {
         "CNDX.AS",
         "CW8.PA",
         "ACWI.PA",
+        "DBMFE.PA",
         "STAW.MI",
         "GOLD.MI",
         "^SPX",
